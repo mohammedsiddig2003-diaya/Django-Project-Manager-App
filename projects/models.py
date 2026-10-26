@@ -23,7 +23,7 @@ class Project(models.Model):
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
     category = models.ForeignKey(Category, on_delete=PROTECT)
-    user = models.ForeignKey(AUTH_USER_MODEL, on_delete=models.CASCADE)
+    user = models.ForeignKey(AUTH_USER_MODEL, on_delete=models.CASCADE,null=True)
 
 
     def __str__(self):
@@ -36,3 +36,5 @@ class Task(models.Model):
 
     def __str__(self):
         return self.description
+
+

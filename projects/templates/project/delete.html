@@ -1,0 +1,13 @@
+{% load i18n %}
+{% block content %}
+
+    <h3>{% trans "Delete project" %}</h3>
+    <p>{% trans "Are you sure you want to delete" %} "{{ object.title }}"?</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="submit" value="{% trans 'Yes, delete' %}" />
+        <a href="{% url 'project_list' %}">{% trans "Cancel" %}</a>
+    </form>
+
+{% endblock %}
