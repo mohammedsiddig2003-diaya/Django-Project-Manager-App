@@ -1,14 +1,97 @@
+{% extends 'base.html' %}
 {% load i18n %}
+{% load humanize %}
+
 {% block content %}
-    <h3>{% trans "My Projects" %}</h3>
-    <ul>
+
+    <div class="d-flex">
+        <h3 class="me-auto">{% trans 'My Projects' %}</h3>
+        <div>
+            <a href="{% url 'project_create' %}" class="btn btn-outline-success">
+                <i class="bi bi-plus-lg"></i> {% trans 'New Project' %}
+            </a>
+        </div>
+    </div>
+
+    <div class="row my-5">
         {% for project in object_list %}
-            <li>
-                {{ project.title }}
-                <a href="{% url 'project_update' project.pk %}">{% trans "Edit" %}</a>
-            </li>
+            <div class="col-md-4">
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <p>
+                            <span class="badge rounded-pill bg-dark">{{ project.get_status_display }}</span>
+                        </p>
+                        <h6 class="card-title">{{ project.title }}</h6>
+                        <p class="card-text text-muted small">{{ project.description|truncatechars:60 }}</p>
+                        <div class="d-flex align-items-end">
+                            <small class="text-muted me-auto">
+                                <i class="bi bi-clock"></i>
+                                {% if project.created %}
+                                    {{ project.created|date:"Y-m-d H:i" }}
+                                    ({{ project.created|naturaltime }})
+                                {% else %}
+                                    {% trans 'No date' %}
+                                {% endif %}
+                            </small>
+                            <a href="{% url 'project_update' project.pk %}" class="btn btn-sm btn-outline-dark me-1">{% trans 'Edit' %}</a>
+                            <a href="{% url 'project_delete' project.pk %}" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         {% empty %}
-            <li>{% trans 'There are no projects' %}</li>
+            <div class="col-md-12">
+                <div class="h-100 p-5 bg-white border rounded-3 text-center">
+                    <p>{% trans 'There are no projects to show' %}</p>
+                    <p>
+                        <i class="bi bi-emoji-frown fs-1"></i>
+                    </p>
+                    <a href="{% url 'project_create' %}" class="btn btn-success">
+                        <i class="bi bi-plus-lg"></i> {% trans 'New Project' %}
+                    </a>
+                </div>
+            </div>
         {% endfor %}
-    </ul>
+    </div>
+
+    {% if page_obj.paginator.count > 0 %}
+        <div class="d-flex justify-content-center mb-3">
+            <nav>
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}">
+                                {% trans 'Previous' %}
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#">{% trans 'Previous' %}</a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        <li class="page-item {% if num == page_obj.number %}active{% endif %}">
+                            <a class="page-link" href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}">{{ num }}</a>
+                        </li>
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}">
+                                {% trans 'Next' %}
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#">{% trans 'Next' %}</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    {% endif %}
+
 {% endblock %}
